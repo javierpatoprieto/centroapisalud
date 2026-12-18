@@ -1,0 +1,258 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductGrid from '../../components/ProductGrid.astro';
+import { categories, formatPrice, getProducts, inCategory, isBuyable, productUrl } from '../../lib/shop';
+import { site } from '../../site.config';
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return products.map((product) => ({ params: { slug: product.id }, props: { product, products } }));
+}
+
+const { product, products } = Astro.props;
+const { name, price, regularPrice, inStock, images, shortDescription, description, sku } = product.data;
+const cats = product.data.categories.map((s) => categories.find((c) => c.slug === s)).filter((c) => c !== undefined);
+const mainCat = cats.find((c) => c.parent) ?? cats[0];
+const related = (mainCat ? inCategory(products, mainCat.slug) : []).filter((p) => p.id !== product.id).slice(0, 4);
+const buyable = isBuyable(product);
+const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const metaDescription = (plain(shortDescription) || plain(description)).slice(0, 155) || `${name} en Centro Apisalud.`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name,
+  sku,
+  image: images.map((i) => new URL(i.src, site.url).href),
+  description: metaDescription,
+  ...(price !== null && {
+    offers: {
+      '@type': 'Offer',
+      price: price.toFixed(2),
+      priceCurrency: 'EUR',
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: new URL(productUrl(product), site.url).href,
+    },
+  }),
+};
+---
+
+<Base title={name} description={metaDescription} image={images[0]?.src}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div class="section wrap">
+    <nav class="crumbs" aria-label="Migas de pan">
+      <a href="/">Inicio</a> / <a href="/tienda/">Tienda</a>
+      {mainCat && <> / <a href={mainCat.route}>{mainCat.name}</a></>}
+    </nav>
+
+    <div class="product">
+      <div class="gallery">
+        {images[0] && <img class="main" src={images[0].src} alt={images[0].alt} width="800" height="800" data-main />}
+        {
+          images.length > 1 && (
+            <div class="thumbs">
+              {images.map((i) => (
+                <button type="button" data-src={i.src} aria-label={`Ver imagen: ${i.alt}`}>
+                  <img src={i.src} alt="" loading="lazy" width="120" height="120" />
+                </button>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <div class="info">
+        <h1>{name}</h1>
+        <p class="price">
+          {
+            price !== null ? (
+              <>
+                {regularPrice && <del>{formatPrice(regularPrice)}</del>} {formatPrice(price)} <small>IVA incluido</small>
+              </>
+            ) : (
+              <span class="ask">Consultar precio</span>
+            )
+          }
+        </p>
+        {shortDescription && <div class="prose short" set:html={shortDescription} />}
+
+        {
+          buyable ? (
+            <form class="buy" data-add-to-cart data-id={product.id}>
+              <label>
+                <span class="visually-hidden">Cantidad</span>
+                <input type="number" name="qty" value="1" min="1" max="20" inputmode="numeric" />
+              </label>
+              <button class="btn" type="submit">Añadir al carrito</button>
+              <p class="added" role="status" hidden>
+                Añadido. <a href="/carrito/">Ver carrito →</a>
+              </p>
+            </form>
+          ) : (
+            <div class="contact-buy">
+              <p>{inStock ? 'Pídelo por teléfono o email y te informamos del precio y del envío.' : 'Producto agotado temporalmente.'}</p>
+              <p>
+                <a class="btn" href={`mailto:${site.emails[0]}?subject=${encodeURIComponent('Consulta: ' + name)}`}>Consultar</a>
+                <a class="btn btn--ghost" href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a>
+              </p>
+            </div>
+          )
+        }
+
+        <p class="meta">
+          {sku && <>Ref.: {sku} · </>}
+          {cats.map((c, i) => <>{i > 0 && ', '}<a href={c.route}>{c.name}</a></>)}
+        </p>
+      </div>
+    </div>
+
+    {
+      plain(description) && (
+        <section class="desc">
+          <h2>Descripción</h2>
+          <div class="prose" set:html={description} />
+        </section>
+      )
+    }
+
+    {
+      related.length > 0 && (
+        <section class="related">
+          <h2>También te puede interesar</h2>
+          <ProductGrid products={related} />
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  import { addToCart } from '../../lib/cart';
+
+  document.querySelectorAll<HTMLFormElement>('[data-add-to-cart]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const qty = Number(new FormData(form).get('qty')) || 1;
+      addToCart(form.dataset.id!, qty);
+      form.querySelector<HTMLElement>('.added')!.hidden = false;
+    });
+  });
+
+  const main = document.querySelector<HTMLImageElement>('[data-main]');
+  document.querySelectorAll<HTMLButtonElement>('.thumbs button').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (main) main.src = b.dataset.src!;
+    }),
+  );
+</script>
+
+<style>
+  .crumbs {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+  .crumbs a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .product {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .main {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+  .thumbs {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+  }
+  .thumbs button {
+    width: 76px;
+    padding: 0.3rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .price {
+    font-size: 1.5rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .price small {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .price del {
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+  .ask {
+    font-size: 1.05rem;
+    color: var(--muted);
+  }
+  .short {
+    margin: 0 0 1.5rem;
+  }
+  .buy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 1.5rem 0;
+    border-block: 1px solid var(--line);
+  }
+  .buy input {
+    width: 76px;
+    padding: 0.75rem;
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .added {
+    width: 100%;
+    margin: 0;
+    color: #2e7d32;
+  }
+  .contact-buy {
+    padding: 1.5rem;
+    background: var(--honey-soft);
+    border-radius: var(--radius);
+  }
+  .contact-buy p:last-child {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin: 0;
+  }
+  .meta {
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .desc,
+  .related {
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--line);
+  }
+  .desc .prose {
+    margin: 0;
+  }
+  @media (max-width: 800px) {
+    .product {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

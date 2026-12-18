@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { site } from '../../site.config';
+
+const hours = [
+  ['Lunes a jueves', '9:00 – 13:00 y 17:00 – 19:00'],
+  ['Viernes', '9:00 – 13:00'],
+  ['Sábado y domingo', 'Cerrado'],
+];
+const mapSrc =
+  'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d11593.821367674289!2d-3.8595152!3d43.4093123!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x9ead0fd4535f688!2sApiterapia%20Santander!5e0!3m2!1ses!2ses!4v1602872287169!5m2!1ses!2ses';
+---
+
+<Base title="Contacto" description={`Contacta con Centro Apisalud: ${site.address}. Tel. ${site.phone}.`}>
+  <PageHero title="Contacto" crumbs={[{ label: 'Contacto' }]} />
+  <div class="section wrap grid">
+    <section>
+      <p class="eyebrow">Dónde estamos</p>
+      <h2>Contacta con nosotros</h2>
+      <hr class="rule" />
+      <address>
+        <p>{site.address}</p>
+        <p>Tel.: <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></p>
+        {site.emails.map((e) => <p>Email: <a href={`mailto:${e}`}>{e}</a></p>)}
+      </address>
+      <p>
+        {site.social.map((s, i) => <>{i > 0 && ' · '}<a href={s.href} target="_blank" rel="noopener">Facebook {s.label}</a></>)}
+      </p>
+
+      <h3>Horarios</h3>
+      <dl>
+        {hours.map(([d, h]) => <><dt>{d}</dt><dd>{h}</dd></>)}
+      </dl>
+      <p class="cta">
+        <a class="btn" href={`mailto:${site.emails[0]}?subject=${encodeURIComponent('Consulta desde la web')}`}>Escríbenos</a>
+        <a class="btn btn--ghost" href={`tel:${site.phone.replace(/\s/g, '')}`}>Llámanos</a>
+      </p>
+    </section>
+    <div class="map">
+      <iframe src={mapSrc} title="Mapa: Centro Apisalud en Revilla de Camargo" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  address {
+    font-style: normal;
+  }
+  address p {
+    margin-bottom: 0.3rem;
+  }
+  h3 {
+    margin-top: 2rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 1.5rem;
+    margin: 0;
+  }
+  dt {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  dd {
+    margin: 0;
+  }
+  .cta {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+  .map iframe {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 0;
+    border-radius: var(--radius);
+  }
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

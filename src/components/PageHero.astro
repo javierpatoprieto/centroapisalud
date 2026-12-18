@@ -1,0 +1,58 @@
+---
+interface Props {
+  title: string;
+  image?: string;
+  crumbs?: { label: string; href?: string }[];
+}
+const { title, image = '/wp-content/uploads/2020/10/miel-scaled.jpg', crumbs = [] } = Astro.props;
+---
+
+<section class="hero" style={`--img: url('${image}')`}>
+  <div class="wrap">
+    <h1>{title}</h1>
+    {
+      crumbs.length > 0 && (
+        <nav aria-label="Migas de pan">
+          <a href="/">Inicio</a>
+          {crumbs.map((c) => (
+            <>
+              <span aria-hidden="true">/</span>
+              {c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+            </>
+          ))}
+        </nav>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(4rem, 10vw, 7rem);
+    background: linear-gradient(rgb(30 28 36 / 0.55), rgb(30 28 36 / 0.55)), var(--img) center / cover no-repeat;
+    color: var(--white);
+    text-align: center;
+  }
+  h1 {
+    color: var(--white);
+    margin: 0;
+  }
+  nav {
+    margin-top: 0.8rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  nav a {
+    color: rgb(255 255 255 / 0.85);
+    text-decoration: none;
+  }
+  nav a:hover {
+    color: var(--white);
+  }
+</style>

@@ -1,0 +1,218 @@
+@import '@fontsource-variable/work-sans';
+
+:root {
+  --honey: #f99600;
+  --honey-dark: #d97f00;
+  --honey-soft: #fff4e2;
+  --ink: #2b2a36;
+  --text: #4a4955;
+  --muted: #85848f;
+  --line: #e9e6e0;
+  --bg: #faf9f6;
+  --white: #fff;
+  --radius: 4px;
+  --wrap: 1180px;
+  --font: 'Work Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --shadow: 0 1px 2px rgb(43 42 54 / 0.05), 0 8px 24px rgb(43 42 54 / 0.06);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+a {
+  color: var(--honey-dark);
+}
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.6em;
+}
+h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+h2 {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+h3 {
+  font-size: 1.35rem;
+}
+p {
+  margin: 0 0 1em;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, var(--wrap));
+  margin-inline: auto;
+}
+.section {
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--honey-dark);
+}
+.rule {
+  width: 48px;
+  height: 2px;
+  background: var(--honey);
+  border: 0;
+  margin: 1rem 0 1.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.6rem;
+  font: 500 0.8rem/1 var(--font);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid var(--honey);
+  border-radius: var(--radius);
+  background: var(--honey);
+  color: var(--white);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.btn:hover {
+  background: var(--honey-dark);
+  border-color: var(--honey-dark);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--honey-dark);
+}
+.btn--ghost:hover {
+  background: var(--honey);
+  color: var(--white);
+}
+.btn--light {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.8);
+  color: var(--white);
+}
+.btn--light:hover {
+  background: var(--white);
+  color: var(--ink);
+}
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Contenido importado de WordPress */
+.prose {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.prose h2 {
+  margin-top: 2.2em;
+  padding-top: 0.2em;
+}
+.prose h2:first-child {
+  margin-top: 0;
+}
+.prose h3 {
+  margin-top: 1.8em;
+}
+.prose img {
+  border-radius: var(--radius);
+  margin: 1.5rem auto;
+}
+.prose figure {
+  margin: 2rem 0;
+}
+.prose iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius);
+  margin: 1.5rem 0;
+  background: #111;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.3rem;
+}
+.prose li {
+  margin-bottom: 0.4em;
+}
+.prose li::marker {
+  color: var(--honey);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--line);
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+}
+.prose th {
+  background: var(--honey-soft);
+  color: var(--ink);
+  font-weight: 500;
+}
+.prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+:focus-visible {
+  outline: 2px solid var(--honey);
+  outline-offset: 2px;
+}
+
+/* Iconos ilustrados de los tratamientos (página Salud) */
+.prose img[src*='/tratamientos'] {
+  width: 140px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  margin: 3rem 0 1rem;
+}
+.prose figure:has(img[src*='/tratamientos']) {
+  margin: 0;
+}

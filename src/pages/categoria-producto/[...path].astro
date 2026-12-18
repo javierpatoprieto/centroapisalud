@@ -1,0 +1,24 @@
+---
+import ShopLayout from '../../components/ShopLayout.astro';
+import { categories, getProducts, inCategory } from '../../lib/shop';
+
+export async function getStaticPaths() {
+  return categories.map((category) => ({
+    params: { path: category.route.replace(/^\/categoria-producto\/|\/$/g, '') },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const products = inCategory(await getProducts(), category.slug);
+const parent = categories.find((c) => c.slug === category.parent);
+const crumbs = [{ label: 'Tienda', href: '/tienda/' }, ...(parent ? [{ label: parent.name, href: parent.route }] : []), { label: category.name }];
+---
+
+<ShopLayout
+  title={category.name}
+  description={`${category.name} en la ecotienda de Centro Apisalud. Productos ecológicos con envío a toda España.`}
+  intro={category.description}
+  products={products}
+  crumbs={crumbs}
+/>

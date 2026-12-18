@@ -1,0 +1,43 @@
+---
+// Páginas y entradas importadas de WordPress, en sus mismas URLs.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  const posts = await getCollection('posts');
+  const param = (route: string) => route.replace(/^\/|\/$/g, '');
+  return [
+    ...pages.map((entry) => ({ params: { route: param(entry.data.route) }, props: { kind: 'page' as const, entry } })),
+    ...posts.map((entry) => ({ params: { route: param(entry.data.route) }, props: { kind: 'post' as const, entry } })),
+  ];
+}
+
+const { kind, entry } = Astro.props;
+const { title, seoTitle, description } = entry.data;
+const html = entry.body ?? ''; // HTML ya saneado por el importador
+const hero = kind === 'page' ? entry.data.hero : entry.data.image;
+const date =
+  kind === 'post' ? new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' }).format(entry.data.date) : null;
+const crumbs = kind === 'post' ? [{ label: 'Blog', href: '/blog/' }, { label: title }] : [{ label: title }];
+---
+
+<Base title={seoTitle ?? title} description={description} image={hero}>
+  <PageHero title={title} image={hero} crumbs={crumbs} />
+  <article class="section wrap">
+    <div class="prose">
+      {date && <p class="date">{date}</p>}
+      <Fragment set:html={html} />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .date {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+</style>

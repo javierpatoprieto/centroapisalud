@@ -1,0 +1,237 @@
+---
+import { nav } from '../site.config';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.split('#')[0]));
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="/" class="logo" aria-label="ApiSalud, inicio">
+      <img src="/wp-content/uploads/2020/10/203-1.png" alt="ApiSalud · Salud, Belleza y Bienestar" width="200" height="56" />
+    </a>
+
+    <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span><span></span>
+      <span class="visually-hidden">Menú</span>
+    </button>
+
+    <nav id="site-nav" class="nav" aria-label="Principal">
+      <ul>
+        {
+          nav.map((item) => (
+            <li class:list={[{ 'has-children': item.children }]}>
+              <a href={item.href} class:list={[{ active: isActive(item.href) }]}>
+                {item.label}
+              </a>
+              {item.children && (
+                <ul class="sub">
+                  {item.children.map((c) => (
+                    <li>
+                      <a href={c.href}>{c.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a href="/carrito/" class="cart-link" aria-label="Carrito">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M6 7h12l-1 13H7L6 7Z"></path><path d="M9 7a3 3 0 0 1 6 0"></path>
+      </svg>
+      <span class="cart-count" data-cart-count hidden>0</span>
+    </a>
+  </div>
+</header>
+
+<script>
+  import { cartCount } from '../lib/cart';
+
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const navEl = document.getElementById('site-nav')!;
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    navEl.classList.toggle('open', !open);
+  });
+  navEl.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) {
+      toggle.setAttribute('aria-expanded', 'false');
+      navEl.classList.remove('open');
+    }
+  });
+
+  const badge = document.querySelector<HTMLElement>('[data-cart-count]')!;
+  const update = () => {
+    const n = cartCount();
+    badge.textContent = String(n);
+    badge.hidden = n === 0;
+  };
+  update();
+  window.addEventListener('cart:change', update);
+  window.addEventListener('storage', update);
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 76px;
+  }
+  .logo img {
+    width: 150px;
+    height: auto;
+  }
+  .nav {
+    margin-left: auto;
+  }
+  .nav > ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav a {
+    display: block;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: var(--radius);
+    white-space: nowrap;
+  }
+  .nav a:hover,
+  .nav a.active {
+    color: var(--honey-dark);
+  }
+  .nav > ul > li > a.active {
+    box-shadow: inset 0 -2px 0 var(--honey);
+    border-radius: 0;
+  }
+  .has-children {
+    position: relative;
+  }
+  .sub {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 230px;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: 0.18s;
+  }
+  .has-children:hover .sub,
+  .has-children:focus-within .sub {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .cart-link {
+    position: relative;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+  }
+  .cart-count {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: var(--honey);
+    color: var(--white);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+  }
+  .menu-toggle {
+    display: none;
+  }
+
+  @media (max-width: 1080px) {
+    .menu-toggle {
+      display: grid;
+      gap: 5px;
+      margin-left: auto;
+      padding: 10px;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      order: 2;
+    }
+    .menu-toggle span:not(.visually-hidden) {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--ink);
+    }
+    .cart-link {
+      order: 1;
+      margin-left: auto;
+    }
+    .menu-toggle {
+      margin-left: 0;
+    }
+    .nav {
+      position: fixed;
+      inset: 76px 0 0 0;
+      background: var(--white);
+      overflow-y: auto;
+      padding: 1rem 1.25rem 3rem;
+      display: none;
+    }
+    .nav.open {
+      display: block;
+    }
+    .nav > ul {
+      flex-direction: column;
+    }
+    .nav a {
+      font-size: 1.05rem;
+      padding: 0.7rem 0;
+    }
+    .nav > ul > li > a.active {
+      box-shadow: none;
+    }
+    .sub {
+      position: static;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      border: 0;
+      box-shadow: none;
+      padding: 0 0 0.5rem 1rem;
+    }
+    .sub a {
+      font-size: 0.95rem;
+      color: var(--muted);
+      padding: 0.35rem 0;
+    }
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+
+const posts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' });
+---
+
+<Base title="Blog" description="Novedades, talleres y actividades de Centro Apisalud.">
+  <PageHero title="Blog" crumbs={[{ label: 'Blog' }]} />
+  <div class="section wrap list">
+    {
+      posts.map((p) => (
+        <article>
+          {p.data.image && (
+            <a href={p.data.route}>
+              <img src={p.data.image} alt="" loading="lazy" />
+            </a>
+          )}
+          <div>
+            <p class="date">{fmt.format(p.data.date)}</p>
+            <h2>
+              <a href={p.data.route}>{p.data.title}</a>
+            </h2>
+            {p.data.excerpt && <p>{p.data.excerpt}</p>}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  article {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  article img {
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    width: 100%;
+  }
+  article > div {
+    padding: 1.3rem;
+  }
+  h2 {
+    font-size: 1.3rem;
+  }
+  h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .date {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+</style>

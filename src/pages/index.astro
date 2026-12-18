@@ -1,0 +1,192 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductGrid from '../components/ProductGrid.astro';
+import { getProducts, inCategory } from '../lib/shop';
+
+const products = await getProducts();
+const colmena = inCategory(products, 'productos-de-la-colmena');
+
+const areas = [
+  { title: 'Salud', text: 'Apiterapia, osteopatía, ozonoterapia, reflexología, iridología y fitoterapia.', href: '/salud/', img: '/wp-content/uploads/2020/10/salud.jpg' },
+  { title: 'Fitness', text: 'Pilates, yoga, zumba, cardio-tonificación y entrenamientos individuales.', href: '/fitness/', img: '/wp-content/uploads/2020/10/pilates-2.jpg' },
+  { title: 'Belleza', text: 'Tratamientos con miel, INDIBA y Triphase para cuidar tu piel y tu figura.', href: '/belleza/', img: '/wp-content/uploads/2020/10/masaje-con-miel.jpg' },
+  { title: 'Talleres', text: 'Cocina saludable, baile, música y más, para adultos y niños.', href: '/talleres/', img: '/wp-content/uploads/2020/10/clases-talleres-1.jpg' },
+];
+---
+
+<Base
+  title="Centro Apisalud"
+  description="Centro integral de apiterapia, salud, belleza y bienestar en Revilla de Camargo (Cantabria). Tratamientos, clases de fitness, talleres y productos ecológicos."
+>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Apiterapia · Salud · Belleza · Bienestar</p>
+      <h1>Tu centro integral de salud, belleza y bienestar</h1>
+      <p class="lead">Descubre nuestros tratamientos, clases y talleres.</p>
+      <a class="btn btn--light" href="#servicios">Nuestros servicios</a>
+    </div>
+  </section>
+
+  <section class="section wrap intro">
+    <div>
+      <h2>Bienvenido a ApiSalud</h2>
+      <hr class="rule" />
+    </div>
+    <div>
+      <p>ApiSalud es un centro enfocado en mejorar tu calidad de vida. Todos nuestros tratamientos, talleres y clases están enfocados a ello.</p>
+      <p>
+        Dentro de nuestros servicios podrás encontrar una gran variedad de tratamientos basados en la apiterapia (diferentes tratamientos con veneno de
+        abeja), así como clases de fitness, tratamientos de belleza y productos ecológicos.
+      </p>
+    </div>
+  </section>
+
+  <section id="servicios" class="wrap areas" aria-label="Servicios">
+    {
+      areas.map((a) => (
+        <a class="area" href={a.href} style={`--img: url('${a.img}')`}>
+          <span class="area-inner">
+            <h3>{a.title}</h3>
+            <p>{a.text}</p>
+            <span class="more">Ver más →</span>
+          </span>
+        </a>
+      ))
+    }
+  </section>
+
+  <section class="section">
+    <div class="wrap shop">
+      <header>
+        <p class="eyebrow">Ecotienda</p>
+        <h2>Productos ecológicos</h2>
+        <p>Contamos con una variedad de productos ecológicos. Realizamos envíos nacionales.</p>
+      </header>
+      <ProductGrid products={colmena} />
+      <p class="center"><a class="btn btn--ghost" href="/tienda/">Ver todos los productos</a></p>
+    </div>
+  </section>
+
+  <section class="colmena">
+    <div class="box">
+      <h2>Directamente desde la colmena</h2>
+      <p>Descubre todos nuestros productos 100% ecológicos.</p>
+      <a class="btn btn--ghost" href="/tienda/miel-de-brezo-ecologica/">Conoce Brezomiel</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    min-height: min(78vh, 680px);
+    display: grid;
+    align-items: center;
+    background: linear-gradient(90deg, rgb(30 24 10 / 0.6) 0%, rgb(30 24 10 / 0.15) 60%), url('/wp-content/uploads/2020/10/miel-scaled.jpg') center / cover;
+    color: var(--white);
+  }
+  .hero h1 {
+    color: var(--white);
+    max-width: 14ch;
+  }
+  .hero .eyebrow {
+    color: #ffd08a;
+  }
+  .lead {
+    font-size: 1.15rem;
+    margin-bottom: 2rem;
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 3rem;
+  }
+  .areas {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+  .area {
+    position: relative;
+    min-height: 320px;
+    display: flex;
+    align-items: flex-end;
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--white);
+    background: var(--honey);
+  }
+  .area::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--img) center / cover;
+    transition: transform 0.6s ease;
+  }
+  .area::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(30 28 36 / 0.75), rgb(30 28 36 / 0.05) 65%);
+  }
+  .area:hover::before {
+    transform: scale(1.04);
+  }
+  .area-inner {
+    position: relative;
+    z-index: 1;
+    padding: 1.8rem;
+  }
+  .area h3 {
+    color: var(--white);
+    font-size: 1.8rem;
+    margin-bottom: 0.3rem;
+  }
+  .area p {
+    margin: 0 0 0.6rem;
+    max-width: 40ch;
+    font-size: 0.95rem;
+  }
+  .more {
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ffd08a;
+  }
+  .shop header {
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto 2.5rem;
+  }
+  .center {
+    text-align: center;
+    margin-top: 2.5rem;
+  }
+  .colmena {
+    padding: clamp(4rem, 10vw, 8rem) 1.25rem;
+    background: url('/wp-content/uploads/2020/10/Productos-Brezomiel-01.jpg') center / cover;
+    display: grid;
+    place-items: center;
+  }
+  .colmena .box {
+    background: var(--ink);
+    color: #d6d5dd;
+    padding: 2.5rem 3rem;
+    text-align: center;
+    max-width: 480px;
+    border-radius: var(--radius);
+  }
+  .colmena h2 {
+    color: var(--white);
+  }
+  @media (max-width: 800px) {
+    .intro,
+    .areas {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .area {
+      min-height: 240px;
+    }
+  }
+</style>

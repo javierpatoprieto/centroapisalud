@@ -1,0 +1,147 @@
+---
+import { site } from '../site.config';
+import { categories } from '../lib/shop';
+---
+
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div>
+      <img class="flogo" src="/wp-content/uploads/2020/10/203-1.png" alt="ApiSalud" width="200" height="56" loading="lazy" />
+      <p>{site.tagline}.</p>
+    </div>
+    <div>
+      <h3>Productos</h3>
+      <ul>
+        {
+          categories.map((c) => (
+            <li class:list={[{ child: c.parent }]}>
+              <a href={c.route}>{c.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div>
+      <h3>Contacto</h3>
+      <address>
+        <p><a href={site.mapsUrl} target="_blank" rel="noopener">{site.address}</a></p>
+        {site.emails.map((e) => <p><a href={`mailto:${e}`}>{e}</a></p>)}
+        <p><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></p>
+      </address>
+      <ul class="social">
+        {
+          site.social.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener">
+                Facebook · {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap kit">
+    <img
+      src="/wp-content/uploads/2024/11/CONBANDERA_KITDIGITAL-1024x95.png-1.webp"
+      alt="Programa Kit Digital financiado por los fondos Next Generation (EU) del Mecanismo de Recuperación y Resiliencia"
+      width="1024"
+      height="95"
+      loading="lazy"
+    />
+  </div>
+
+  <div class="wrap legal">
+    <nav aria-label="Legal">
+      <a href="/politica-de-privacidad/">Política de privacidad y Aviso legal</a>
+      <a href="/politica-de-cookies/">Política de cookies</a>
+    </nav>
+    <p>© {new Date().getFullYear()} {site.legalName}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: #c9c8d1;
+    font-size: 0.9rem;
+    padding-top: 4rem;
+  }
+  .site-footer a {
+    color: #e6e5ec;
+    text-decoration: none;
+  }
+  .site-footer a:hover {
+    color: var(--honey);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1.3fr;
+    gap: 3rem;
+  }
+  .flogo {
+    width: 170px;
+    margin-bottom: 1rem;
+  }
+  h3 {
+    color: var(--white);
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    margin-bottom: 0.4rem;
+  }
+  li.child {
+    padding-left: 1rem;
+  }
+  address {
+    font-style: normal;
+  }
+  address p {
+    margin-bottom: 0.4rem;
+  }
+  .social {
+    margin-top: 1rem;
+  }
+  .kit {
+    margin-top: 3rem;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+  }
+  .kit img {
+    margin-inline: auto;
+    max-height: 64px;
+    width: auto;
+  }
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 2rem;
+    margin-top: 2rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    font-size: 0.8rem;
+  }
+  .legal nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+  .legal p {
+    margin: 0;
+  }
+  @media (max-width: 800px) {
+    .cols {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+import ShopLayout from '../../components/ShopLayout.astro';
+import { getProducts } from '../../lib/shop';
+
+const products = await getProducts();
+---
+
+<ShopLayout
+  title="Tienda"
+  description="Ecotienda de Centro Apisalud: miel, polen y productos de la colmena, cosmética natural y productos ecológicos para el hogar. Envíos nacionales."
+  products={products}
+  crumbs={[{ label: 'Tienda' }]}
+/>

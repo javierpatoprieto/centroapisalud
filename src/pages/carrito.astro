@@ -1,0 +1,239 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { getProducts, isBuyable, productUrl } from '../lib/shop';
+import { shop } from '../site.config';
+
+// Catálogo mínimo para pintar el carrito en el navegador (el precio final lo calcula el servidor).
+const catalog = Object.fromEntries(
+  (await getProducts()).map((p) => [
+    p.id,
+    { name: p.data.name, price: p.data.price, image: p.data.images[0]?.src ?? '', url: productUrl(p), buyable: isBuyable(p) },
+  ]),
+);
+---
+
+<Base title="Carrito" noindex>
+  <PageHero title="Carrito" crumbs={[{ label: 'Tienda', href: '/tienda/' }, { label: 'Carrito' }]} />
+  <div class="section wrap">
+    <div data-empty hidden class="empty">
+      <p>Tu carrito está vacío.</p>
+      <a class="btn" href="/tienda/">Ir a la tienda</a>
+    </div>
+
+    <div data-full hidden class="cart">
+      <table>
+        <thead>
+          <tr><th colspan="2">Producto</th><th>Precio</th><th>Cantidad</th><th>Total</th><th><span class="visually-hidden">Quitar</span></th></tr>
+        </thead>
+        <tbody data-lines></tbody>
+      </table>
+
+      <aside class="summary">
+        <h2>Resumen</h2>
+        <p class="row"><span>Subtotal</span><strong data-subtotal></strong></p>
+        <p class="note" data-shipping-note></p>
+        <button class="btn" type="button" data-checkout>Finalizar compra</button>
+        <p class="error" role="alert" data-error hidden></p>
+        <p class="secure">Pago seguro con tarjeta a través de Stripe. Los gastos de envío se eligen en el siguiente paso.</p>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script is:inline type="application/json" id="catalog" set:html={JSON.stringify(catalog)}></script>
+<script is:inline type="application/json" id="shop" set:html={JSON.stringify({ freeShippingFrom: shop.freeShippingFrom })}></script>
+
+<script>
+  import { getCart, setQty } from '../lib/cart';
+
+  type Item = { name: string; price: number | null; image: string; url: string; buyable: boolean };
+  const catalog: Record<string, Item> = JSON.parse(document.getElementById('catalog')!.textContent!);
+  const { freeShippingFrom } = JSON.parse(document.getElementById('shop')!.textContent!);
+  const eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+
+  function esc(s: string) {
+    return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  }
+
+  function render() {
+    // Quita del carrito lo que ya no existe o no se puede comprar
+    const cart = getCart().filter((l) => catalog[l.id]?.buyable);
+    $('[data-empty]').hidden = cart.length > 0;
+    $('[data-full]').hidden = cart.length === 0;
+    let subtotal = 0;
+    $('[data-lines]').innerHTML = cart
+      .map((l) => {
+        const p = catalog[l.id];
+        const total = p.price! * l.qty;
+        subtotal += total;
+        return `<tr data-id="${esc(l.id)}">
+          <td class="img"><a href="${p.url}"><img src="${esc(p.image)}" alt="" width="64" height="64"></a></td>
+          <td><a href="${p.url}">${esc(p.name)}</a></td>
+          <td data-label="Precio">${eur.format(p.price!)}</td>
+          <td data-label="Cantidad"><input type="number" min="0" max="20" value="${l.qty}" aria-label="Cantidad de ${esc(p.name)}" data-qty></td>
+          <td data-label="Total">${eur.format(total)}</td>
+          <td><button type="button" class="remove" aria-label="Quitar ${esc(p.name)}" data-remove>×</button></td>
+        </tr>`;
+      })
+      .join('');
+    $('[data-subtotal]').textContent = eur.format(subtotal);
+    $('[data-shipping-note]').textContent =
+      freeShippingFrom === null
+        ? ''
+        : subtotal >= freeShippingFrom
+          ? 'Tu pedido tiene envío gratis.'
+          : `Te faltan ${eur.format(freeShippingFrom - subtotal)} para el envío gratis.`;
+  }
+
+  $('[data-lines]').addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.matches('[data-qty]')) setQty(input.closest('tr')!.dataset.id!, Number(input.value));
+  });
+  $('[data-lines]').addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('[data-remove]');
+    if (btn) setQty(btn.closest('tr')!.dataset.id!, 0);
+  });
+  window.addEventListener('cart:change', render);
+
+  $('[data-checkout]').addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const error = $('[data-error]');
+    btn.disabled = true;
+    btn.textContent = 'Redirigiendo al pago…';
+    error.hidden = true;
+    try {
+      const res = await fetch('/api/checkout/', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ items: getCart().filter((l) => catalog[l.id]?.buyable) }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error || 'Error al iniciar el pago');
+      location.href = data.url;
+    } catch (err) {
+      error.textContent = (err as Error).message;
+      error.hidden = false;
+      btn.disabled = false;
+      btn.textContent = 'Finalizar compra';
+    }
+  });
+
+  render();
+</script>
+
+<style>
+  .empty {
+    text-align: center;
+    padding: 3rem 0;
+  }
+  .cart {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  :global([data-lines] td) {
+    padding: 1rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  :global([data-lines] td a) {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  :global([data-lines] .img img) {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+  }
+  :global([data-lines] input) {
+    width: 64px;
+    padding: 0.5rem;
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  :global(.remove) {
+    background: none;
+    border: 0;
+    font-size: 1.4rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .summary {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+  .summary h2 {
+    font-size: 1.2rem;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.1rem;
+  }
+  .note {
+    font-size: 0.85rem;
+    color: var(--honey-dark);
+  }
+  .summary .btn {
+    width: 100%;
+  }
+  .secure {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 1rem 0 0;
+  }
+  .error {
+    color: #c62828;
+    margin: 1rem 0 0;
+  }
+  @media (max-width: 900px) {
+    .cart {
+      grid-template-columns: 1fr;
+    }
+    thead {
+      display: none;
+    }
+    :global([data-lines] tr) {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      gap: 0.25rem 1rem;
+      padding: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    :global([data-lines] td) {
+      padding: 0;
+      border: 0;
+    }
+    :global([data-lines] td.img) {
+      grid-row: span 3;
+    }
+    :global([data-lines] td[data-label]::before) {
+      content: attr(data-label) ': ';
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  }
+</style>

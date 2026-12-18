@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from './PageHero.astro';
+import ShopSidebar from './ShopSidebar.astro';
+import ProductGrid from './ProductGrid.astro';
+import type { Product } from '../lib/shop';
+
+interface Props {
+  title: string;
+  description?: string;
+  intro?: string;
+  products: Product[];
+  crumbs: { label: string; href?: string }[];
+}
+const { title, description, intro, products, crumbs } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <PageHero title={title} image="/wp-content/uploads/2020/10/miel-scaled.jpg" crumbs={crumbs} />
+  <div class="section wrap layout">
+    <div>
+      {intro && <div class="intro" set:html={intro} />}
+      <p class="count">{products.length} {products.length === 1 ? 'producto' : 'productos'}</p>
+      <ProductGrid products={products} />
+    </div>
+    <ShopSidebar />
+  </div>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .count {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

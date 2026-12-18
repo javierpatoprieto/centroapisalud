@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "alimentacion-ecologica",
+    "name": "Alimentación ecológica",
+    "parent": null,
+    "description": "",
+    "route": "/categoria-producto/alimentacion-ecologica/"
+  },
+  {
+    "slug": "biocenter",
+    "name": "Biocenter",
+    "parent": null,
+    "description": "",
+    "route": "/categoria-producto/biocenter/"
+  },
+  {
+    "slug": "cosmetica",
+    "name": "Cosmética",
+    "parent": null,
+    "description": "",
+    "route": "/categoria-producto/cosmetica/"
+  },
+  {
+    "slug": "hogar-natural",
+    "name": "Hogar natural",
+    "parent": null,
+    "description": "",
+    "route": "/categoria-producto/hogar-natural/"
+  },
+  {
+    "slug": "productos-de-la-colmena",
+    "name": "Productos de la colmena",
+    "parent": "alimentacion-ecologica",
+    "description": "",
+    "route": "/categoria-producto/alimentacion-ecologica/productos-de-la-colmena/"
+  },
+  {
+    "slug": "productos-ecolactis",
+    "name": "Productos Ecolactis",
+    "parent": "cosmetica",
+    "description": "",
+    "route": "/categoria-producto/cosmetica/productos-ecolactis/"
+  }
+]

@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../site.config';
+---
+
+<Base title="Pedido completado" noindex>
+  <PageHero title="¡Gracias por tu compra!" />
+  <div class="section wrap prose done">
+    <p>Hemos recibido tu pedido y el pago se ha realizado correctamente. Recibirás un email de confirmación con el recibo.</p>
+    <p>
+      Si tienes cualquier duda sobre tu pedido, escríbenos a <a href={`mailto:${site.emails[0]}`}>{site.emails[0]}</a> o llámanos al
+      <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a>.
+    </p>
+    <p><a class="btn" href="/tienda/">Seguir comprando</a></p>
+  </div>
+</Base>
+
+<script>
+  import { clearCart } from '../lib/cart';
+  if (new URLSearchParams(location.search).has('session_id')) clearCart();
+</script>
+
+<style>
+  .done {
+    text-align: center;
+  }
+</style>

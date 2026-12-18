@@ -1,0 +1,84 @@
+---
+import { categories } from '../lib/shop';
+import { site } from '../site.config';
+
+const path = Astro.url.pathname;
+---
+
+<aside class="sidebar">
+  <section>
+    <h2>Categorías</h2>
+    <ul>
+      <li><a href="/tienda/" class:list={[{ active: path === '/tienda/' }]}>Todos los productos</a></li>
+      {
+        categories.map((c) => (
+          <li class:list={[{ child: c.parent }]}>
+            <a href={c.route} class:list={[{ active: path === c.route }]}>
+              {c.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <section>
+    <h2>Productos de la colmena Brezomiel</h2>
+    <a href="/tienda/miel-de-brezo-ecologica/">
+      <img src="/wp-content/uploads/2020/10/Productos-Brezomiel-01.jpg" alt="Productos de la colmena Brezomiel" loading="lazy" />
+    </a>
+  </section>
+  <section>
+    <h2>¿Dudas?</h2>
+    <p>Te asesoramos sobre cualquier producto.</p>
+    <p><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a><br /><a href={`mailto:${site.emails[0]}`}>{site.emails[0]}</a></p>
+  </section>
+</aside>
+
+<style>
+  .sidebar {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+  section {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.4rem;
+    font-size: 0.9rem;
+  }
+  h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--honey-dark);
+    margin-bottom: 0.8rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  li {
+    margin-bottom: 0.35rem;
+  }
+  li.child {
+    padding-left: 1rem;
+  }
+  a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  a:hover,
+  a.active {
+    color: var(--honey-dark);
+  }
+  a.active {
+    font-weight: 600;
+  }
+  img {
+    border-radius: var(--radius);
+  }
+  p:last-child {
+    margin: 0;
+  }
+</style>
