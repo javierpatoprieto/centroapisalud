@@ -14,6 +14,10 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 export const POST: APIRoute = async ({ request, url }) => {
+  if (!STRIPE_SECRET_KEY) {
+    console.error('Falta STRIPE_SECRET_KEY en las variables de entorno');
+    return json({ error: 'El pago online no está disponible en este momento. Contacta con nosotros para hacer tu pedido.' }, 503);
+  }
   let items: { id: string; qty: number }[];
   try {
     const body = await request.json();

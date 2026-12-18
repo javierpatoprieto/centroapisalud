@@ -12,7 +12,7 @@ export default defineConfig({
   env: {
     schema: {
       // Claves de Stripe: se configuran en Vercel (Settings → Environment Variables), nunca en el código.
-      STRIPE_SECRET_KEY: envField.string({ context: 'server', access: 'secret' }),
+      STRIPE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   redirects: {
